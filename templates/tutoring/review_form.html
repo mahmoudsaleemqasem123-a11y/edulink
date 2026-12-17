@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Leave a Review - EduLink{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="fw-bold mb-3">Review Session with {{ booking.slot.tutor.username }}</h3>
+                <p class="text-muted small">{{ booking.slot.date|date:"M d, Y" }} ({{ booking.slot.start_time|time:"H:i" }} - {{ booking.slot.end_time|time:"H:i" }})</p>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
+                    <a href="{% url 'my_bookings' %}" class="btn btn-secondary">Back</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

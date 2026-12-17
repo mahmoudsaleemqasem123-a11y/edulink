@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="fw-bold mb-3">My Favorite Courses (Session)</h2>
+<div class="row g-3">
+  {% for course in courses %}
+    <div class="col-md-4">
+      <div class="card shadow-sm p-3">
+        <h5 class="fw-bold">{{ course.title }}</h5>
+        <p class="small text-muted">{{ course.description|truncatewords:15 }}</p>
+        <div class="d-flex gap-2">
+          <a href="{% url 'course_detail' course.pk %}" class="btn btn-primary btn-sm">Open</a>
+          <a href="{% url 'toggle_favorite' course.pk %}" class="btn btn-outline-danger btn-sm">Remove</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">No favorite courses saved in your session yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings - EduLink{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">My Tutoring Bookings</h2>
+<div class="table-responsive">
+    <table class="table table-bordered align-middle shadow-sm bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Tutor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Note</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+                <tr>
+                    <td>{{ b.slot.tutor.username }}</td>
+                    <td>{{ b.slot.date|date:"M d, Y" }}</td>
+                    <td>{{ b.slot.start_time|time:"H:i" }} - {{ b.slot.end_time|time:"H:i" }}</td>
+                    <td>
+                        <span class="badge {% if b.status == 'confirmed' %}bg-primary{% elif b.status == 'done' %}bg-success{% elif b.status == 'cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ b.status|title }}
+                        </span>
+                    </td>
+                    <td>{{ b.note|default:"-" }}</td>
+                    <td>
+                        {% if b.can_cancel %}
+                            <form method="post" action="{% url 'update_booking_status' b.id 'cancelled' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        {% endif %}
+                        {% if b.status == 'done' and not b.has_review %}
+                            <a href="{% url 'create_review' b.id %}" class="btn btn-sm btn-warning">Leave Review</a>
+                        {% elif b.has_review %}
+                            <span class="badge bg-secondary">Reviewed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">You have no bookings yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

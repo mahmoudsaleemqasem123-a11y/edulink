@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="hero-box p-5 text-center shadow-sm">
+  <h1 class="fw-bold">Welcome to EduLink</h1>
+  <p class="lead">Self-paced recorded courses &amp; live 1-on-1 tutoring sessions in one place.</p>
+  {% if not user.is_authenticated %}
+    <a href="{% url 'register' %}" class="btn btn-warning fw-bold px-4 me-2">Get Started</a>
+    <a href="{% url 'login' %}" class="btn btn-outline-light px-4">Login</a>
+  {% endif %}
+</div>
+{% endblock %}

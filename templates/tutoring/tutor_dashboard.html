@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}Tutor Dashboard - EduLink{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Tutor Dashboard</h2>
+    <div>
+        <a href="{% url 'tutor_slots' %}" class="btn btn-outline-primary btn-sm">Manage Slots</a>
+        <a href="{% url 'course_create' %}" class="btn btn-primary btn-sm">+ New Course</a>
+    </div>
+</div>
+
+{% if not user.profile.is_approved %}
+    <div class="alert alert-warning">
+        Your tutor account is currently <strong>pending admin approval</strong>. Students cannot view or book your sessions until approved.
+    </div>
+{% endif %}
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-primary">
+            <div class="card-body">
+                <h6 class="text-muted">My Courses</h6>
+                <h2 class="fw-bold text-primary">{{ courses_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Total Bookings</h6>
+                <h2 class="fw-bold text-success">{{ bookings_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-warning">
+            <div class="card-body">
+                <h6 class="text-muted">Average Rating</h6>
+                <h2 class="fw-bold text-warning">{{ avg_rating }} / 5</h2>
+                <small class="text-warning">{{ avg_rating|rating_stars }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="fw-bold mb-3">Incoming Session Bookings</h4>
+<div class="table-responsive">
+    <table class="table table-bordered align-middle shadow-sm bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Student</th>
+                <th>Date & Time</th>
+                <th>Note</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+                <tr>
+                    <td>{{ b.student.username }}</td>
+                    <td>{{ b.slot.date|date:"M d, Y" }} ({{ b.slot.start_time|time:"H:i" }} - {{ b.slot.end_time|time:"H:i" }})</td>
+                    <td>{{ b.note|default:"-" }}</td>
+                    <td>
+                        <span class="badge {% if b.status == 'confirmed' %}bg-primary{% elif b.status == 'done' %}bg-success{% elif b.status == 'cancelled' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ b.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if b.status == 'pending' %}
+                            <form method="post" action="{% url 'update_booking_status' b.id 'confirmed' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                            </form>
+                        {% endif %}
+                        {% if b.can_mark_done %}
+                            <form method="post" action="{% url 'update_booking_status' b.id 'done' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-primary">Mark Done</button>
+                            </form>
+                        {% endif %}
+                        {% if b.can_cancel %}
+                            <form method="post" action="{% url 'update_booking_status' b.id 'cancelled' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">No bookings received yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

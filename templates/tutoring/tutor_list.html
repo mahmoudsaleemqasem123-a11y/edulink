@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+{% block title %}Approved Tutors - EduLink{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">Approved Tutors</h2>
+<div class="row g-4">
+    {% for item in tutor_data %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold">{{ item.user.username }}</h5>
+                    <p class="text-muted small mb-1">
+                        <strong>Specialization:</strong> {{ item.user.profile.specialization|default:"General" }}
+                    </p>
+                    <p class="text-muted small mb-2">
+                        <strong>Hourly Rate:</strong> ${{ item.user.profile.hourly_rate|default:"0" }}/hr
+                    </p>
+                    <p class="mb-3">
+                        <span class="text-warning">{{ item.avg_rating|rating_stars }}</span>
+                        <small class="text-muted">({{ item.avg_rating }} / {{ item.reviews_count }} reviews)</small>
+                    </p>
+                    <a href="{% url 'tutor_detail' item.user.id %}" class="btn btn-primary btn-sm mt-auto">View Available Slots</a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">No approved tutors available right now.</div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

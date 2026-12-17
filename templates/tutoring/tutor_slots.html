@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Manage My Slots - EduLink{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">Add Availability Slot</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100">Add Slot</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <h4 class="fw-bold mb-3">My Slots ({{ slots|length }})</h4>
+        <div class="list-group shadow-sm">
+            {% for slot in slots %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ slot.date|date:"D, M d, Y" }}</strong> |
+                        {{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}
+                        {% if slot.is_booked %}
+                            <span class="badge bg-success ms-2">Booked</span>
+                        {% else %}
+                            <span class="badge bg-secondary ms-2">Available</span>
+                        {% endif %}
+                    </div>
+                    {% if not slot.is_booked %}
+                        <form method="post" action="{% url 'delete_slot' slot.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <div class="list-group-item text-muted">No availability slots added yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
